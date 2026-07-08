@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel narrow">
+  <h2>{{ 'Editar hecho' if hecho else 'Nuevo hecho' }}</h2>
+  <form method="post" enctype="multipart/form-data" class="form-grid">
+    <label>Fecha*<input type="date" name="fecha" required value="{{ hecho.fecha if hecho else '' }}"></label>
+    <label>Hora<input type="time" name="hora" value="{{ hecho.hora if hecho else '' }}"></label>
+    <label class="wide">Título*<input name="titulo" required value="{{ hecho.titulo if hecho else '' }}" placeholder="Ej.: Reunión hostil / correo / instrucción recibida"></label>
+    <label>Categoría cerrada*
+      <input id="categoriaInput" list="categoriasList" name="categoria" required value="{{ hecho.categoria if hecho and hecho.categoria else 'Correo' }}" placeholder="Escribe para buscar: Correo, Instrucción...">
+      <datalist id="categoriasList">
+        {% for nombre, info in categorias.items() %}
+          <option value="{{ nombre }}">{{ info.icon }} {{ nombre }}</option>
+        {% endfor %}
+      </datalist>
+      <small class="hint">Solo se permiten estas categorías: {{ categorias.keys()|join(', ') }}.</small>
+    </label>
+    <label>Personas<input name="personas" value="{{ hecho.personas if hecho else '' }}" placeholder="Nombres o áreas implicadas"></label>
+    <label class="wide">Lugar<input name="lugar" value="{{ hecho.lugar if hecho else '' }}" placeholder="Oficina, Teams, correo, etc."></label>
+    <label class="wide">Descripción*<textarea name="descripcion" required rows="7">{{ hecho.descripcion if hecho else '' }}</textarea></label>
+    <label class="wide">Impacto<textarea name="impacto" rows="4">{{ hecho.impacto if hecho else '' }}</textarea></label>
+    <label class="wide">Observaciones<textarea name="observaciones" rows="4">{{ hecho.observaciones if hecho else '' }}</textarea></label>
+    <label class="wide">Etiquetas<input name="etiquetas" value="{{ hecho.etiquetas if hecho else '' }}" placeholder="#rrhh #correo #salud #movilidad"></label>
+    <label class="wide">Añadir evidencias<input type="file" name="evidencias" multiple></label>
+    <label class="wide">Nota común para las nuevas evidencias<input name="nota_evidencia" placeholder="Ej.: correo recibido, captura, documento adjunto..."></label>
+    <div class="actions wide">
+      <button type="submit">Guardar</button>
+      <a class="button secondary" href="{{ url_for('index') }}">Cancelar</a>
+    </div>
+  </form>
+</section>
+<script>
+  const categoriasPermitidas = {{ categorias.keys()|list|tojson }};
+  const categoriaInput = document.getElementById('categoriaInput');
+  const form = categoriaInput.closest('form');
+  form.addEventListener('submit', (event) => {
+    if (!categoriasPermitidas.includes(categoriaInput.value.trim())) {
+      event.preventDefault();
+      alert('Categoría no permitida. Usa una de estas: ' + categoriasPermitidas.join(', '));
+      categoriaInput.focus();
+    }
+  });
+</script>
+{% endblock %}

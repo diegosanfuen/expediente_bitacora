@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel">
+  <div class="panel-head">
+    <h2>Cronograma secuencial</h2>
+    <div>
+      <a class="button" href="{{ url_for('exportar_cronograma_html') }}">Exportar cronograma HTML</a>
+      <a class="button secondary" href="{{ url_for('exportar_expediente_zip') }}">Exportar expediente ZIP</a>
+    </div>
+  </div>
+
+  <p class="muted">
+    Cronograma narrativo con eje central y tarjetas alternas. Cada tarjeta usa el fondo y color de su categoría.
+    En el expediente ZIP se incluye también este cronograma como HTML interactivo.
+  </p>
+
+  <div class="chart timeline-chart">{{ crono_html|safe }}</div>
+
+  <h3>Secuencia narrativa de hechos</h3>
+  <p class="muted">Despliega cada punto para conservar la lectura narrativa cuando haya muchos hechos.</p>
+  {{ secuencia_html|safe }}
+
+  <h3>Resumen auxiliar</h3>
+  <p class="muted">Este resumen es solo de apoyo. El gráfico principal es el cronograma compacto.</p>
+  <div class="chart">{{ linea_html|safe }}</div>
+</section>
+{% endblock %}

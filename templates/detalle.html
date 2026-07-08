@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel">
+  <div class="panel-head">
+    <h2>{{ hecho.titulo }}</h2>
+    <div>
+      <a class="button" href="{{ url_for('editar', hecho_id=hecho.id) }}">Editar</a>
+      <form class="inline" method="post" action="{{ url_for('borrar_hecho', hecho_id=hecho.id) }}" onsubmit="return confirm('¿Eliminar este hecho?')">
+        <button class="danger" type="submit">Borrar</button>
+      </form>
+    </div>
+  </div>
+  <div class="meta-grid">
+    <div><strong>Fecha</strong><span>{{ hecho.fecha }} {{ hecho.hora or '' }}</span></div>
+    <div><strong>Categoría</strong><span>{{ hecho.categoria or '-' }}</span></div>
+    <div><strong>Personas</strong><span>{{ hecho.personas or '-' }}</span></div>
+    <div><strong>Lugar</strong><span>{{ hecho.lugar or '-' }}</span></div>
+    <div><strong>Etiquetas</strong><span>{{ hecho.etiquetas or '-' }}</span></div>
+  </div>
+  <h3>Descripción</h3>
+  <p class="preline">{{ hecho.descripcion }}</p>
+  {% if hecho.impacto %}<h3>Impacto</h3><p class="preline">{{ hecho.impacto }}</p>{% endif %}
+  {% if hecho.observaciones %}<h3>Observaciones</h3><p class="preline">{{ hecho.observaciones }}</p>{% endif %}
+  <h3>Evidencias</h3>
+  {% if evidencias %}
+    <ul class="evidence-list">
+      {% for ev in evidencias %}
+      <li>
+        <a href="{{ url_for('uploaded_file', filename=ev.filename) }}" target="_blank">{{ ev.original_name }}</a>
+        <span>{{ ev.nota or '' }}</span>
+        <form class="inline" method="post" action="{{ url_for('borrar_evidencia', evidencia_id=ev.id) }}" onsubmit="return confirm('¿Eliminar evidencia?')">
+          <button class="small danger" type="submit">Borrar</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">No hay evidencias adjuntas.</p>
+  {% endif %}
+</section>
+{% endblock %}

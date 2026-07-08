@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel">
+  <div class="panel-head">
+    <h2>Hechos registrados</h2>
+    <a class="button" href="{{ url_for('nuevo') }}">+ Añadir hecho</a>
+  </div>
+  {% if hechos %}
+    <div class="timeline-list">
+      {% for h in hechos %}
+        <article class="card">
+          <div class="datebox">
+            <strong>{{ h.fecha }}</strong>
+            <span>{{ h.hora or '' }}</span>
+          </div>
+          <div class="card-body">
+            <h3><a href="{{ url_for('detalle', hecho_id=h.id) }}">{{ h.titulo }}</a></h3>
+            <p class="muted">{{ h.categoria or 'Sin categoría' }} · {{ h.personas or 'Sin personas indicadas' }} · {{ h.num_evidencias }} evidencia(s)</p>
+            <p>{{ h.descripcion[:260] }}{% if h.descripcion|length > 260 %}...{% endif %}</p>
+            {% if h.etiquetas %}<p class="tags">{{ h.etiquetas }}</p>{% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty">No hay hechos todavía. Empieza añadiendo el primer registro.</p>
+  {% endif %}
+</section>
+{% endblock %}
