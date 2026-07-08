@@ -1,6 +1,6 @@
-# ðŸ“– BitÃ¡cora Documental
+# ?? Bit¨¢cora Documental
 
-> AplicaciÃ³n de escritorio desarrollada en **Python + Flask + SQLite** para la documentaciÃ³n estructurada de hechos, gestiÃ³n de evidencias y generaciÃ³n de expedientes documentales.
+> Aplicaci¨®n de escritorio desarrollada en **Python + Flask + SQLite** para la documentaci¨®n estructurada de hechos, gesti¨®n de evidencias y generaci¨®n de expedientes documentales.
 
 ![Python](https://img.shields.io/badge/Python-3.11+-blue.svg)
 ![Flask](https://img.shields.io/badge/Flask-3.x-black.svg)
@@ -10,29 +10,29 @@
 
 ---
 
-# DescripciÃ³n
+# Descripci¨®n
 
-BitÃ¡cora Documental permite registrar cronolÃ³gicamente hechos relevantes junto con sus evidencias documentales, generando posteriormente expedientes completos preparados para su revisiÃ³n, archivo o firma.
+Bit¨¢cora Documental permite registrar cronol¨®gicamente hechos relevantes junto con sus evidencias documentales, generando posteriormente expedientes completos preparados para su revisi¨®n, archivo o firma.
 
-La aplicaciÃ³n estÃ¡ orientada a escenarios donde resulta importante mantener una trazabilidad documental rigurosa, incorporando:
+La aplicaci¨®n est¨¢ orientada a escenarios donde resulta importante mantener una trazabilidad documental rigurosa, incorporando:
 
-- descripciÃ³n estructurada de hechos;
+- descripci¨®n estructurada de hechos;
 - evidencias asociadas;
-- cronologÃ­a visual;
-- generaciÃ³n automÃ¡tica de documentaciÃ³n.
+- cronolog¨ªa visual;
+- generaci¨®n autom¨¢tica de documentaci¨®n.
 
-Toda la informaciÃ³n se almacena localmente mediante SQLite, sin necesidad de instalar un servidor de bases de datos.
+Toda la informaci¨®n se almacena localmente mediante SQLite, sin necesidad de instalar un servidor de bases de datos.
 
 ---
 
 # Funcionalidades
 
-## GestiÃ³n de hechos
+## Gesti¨®n de hechos
 
 - Alta de hechos.
-- ModificaciÃ³n.
-- EliminaciÃ³n.
-- ClasificaciÃ³n mediante categorÃ­as.
+- Modificaci¨®n.
+- Eliminaci¨®n.
+- Clasificaci¨®n mediante categor¨ªas.
 - Personas implicadas.
 - Lugar.
 - Etiquetas.
@@ -41,39 +41,39 @@ Toda la informaciÃ³n se almacena localmente mediante SQLite, sin necesidad de in
 
 ---
 
-## GestiÃ³n de evidencias
+## Gesti¨®n de evidencias
 
-Cada hecho puede incorporar mÃºltiples evidencias:
+Cada hecho puede incorporar m¨²ltiples evidencias:
 
 - PDF
 - Word
 - Excel
 - CSV
-- imÃ¡genes
-- correos electrÃ³nicos (.eml/.msg)
+- im¨¢genes
+- correos electr¨®nicos (.eml/.msg)
 - HTML
 - texto
 
-Las evidencias permanecen organizadas automÃ¡ticamente.
+Las evidencias permanecen organizadas autom¨¢ticamente.
 
 ---
 
 ## Cronograma interactivo
 
-GeneraciÃ³n mediante **Plotly** de un cronograma narrativo donde cada hecho aparece representado visualmente.
+Generaci¨®n mediante **Plotly** de un cronograma narrativo donde cada hecho aparece representado visualmente.
 
-CaracterÃ­sticas:
+Caracter¨ªsticas:
 
 - secuencia temporal;
-- categorÃ­as diferenciadas por color;
-- exportaciÃ³n HTML;
-- navegaciÃ³n interactiva.
+- categor¨ªas diferenciadas por color;
+- exportaci¨®n HTML;
+- navegaci¨®n interactiva.
 
 ---
 
 ## Expediente documental
 
-GeneraciÃ³n automÃ¡tica de:
+Generaci¨®n autom¨¢tica de:
 
 - PDF completo
 - Expediente ZIP
@@ -81,7 +81,7 @@ GeneraciÃ³n automÃ¡tica de:
 
 El expediente incluye:
 
-- Ã­ndice
+- ¨ªndice
 - hechos
 - evidencias
 - huellas SHA-256
@@ -90,7 +90,7 @@ El expediente incluye:
 
 ---
 
-# TecnologÃ­as
+# Tecnolog¨ªas
 
 - Python
 - Flask
@@ -108,27 +108,27 @@ El expediente incluye:
 
 ```
 Bitacora/
-â”‚
-â”œâ”€â”€ app.py
-â”œâ”€â”€ requirements.txt
-â”‚
-â”œâ”€â”€ data/
-â”‚   â””â”€â”€ bitacora.db
-â”‚
-â”œâ”€â”€ templates/
-â”‚
-â”œâ”€â”€ static/
-â”‚
-â”œâ”€â”€ uploads/
-â”‚
-â”œâ”€â”€ generated_pdfs/
-â”‚
-â””â”€â”€ README.md
+©¦
+©À©¤©¤ app.py
+©À©¤©¤ requirements.txt
+©¦
+©À©¤©¤ data/
+©¦   ©¸©¤©¤ bitacora.db
+©¦
+©À©¤©¤ templates/
+©¦
+©À©¤©¤ static/
+©¦
+©À©¤©¤ uploads/
+©¦
+©À©¤©¤ generated_pdfs/
+©¦
+©¸©¤©¤ README.md
 ```
 
 ---
 
-# InstalaciÃ³n
+# Instalaci¨®n
 
 Crear un entorno virtual
 
@@ -166,20 +166,20 @@ python app.py
 
 # Base de datos
 
-La aplicaciÃ³n utiliza SQLite.
+La aplicaci¨®n utiliza SQLite.
 
 ```
 data/
     bitacora.db
 ```
 
-La base de datos se crea automÃ¡ticamente si no existe.
+La base de datos se crea autom¨¢ticamente si no existe.
 
 ---
 
 # Exportaciones
 
-La aplicaciÃ³n permite generar automÃ¡ticamente:
+La aplicaci¨®n permite generar autom¨¢ticamente:
 
 - PDF documentado
 - Expediente ZIP
@@ -196,22 +196,32 @@ Cada evidencia incorpora:
 - nombre original;
 - tipo de documento;
 - referencia al hecho;
-- huella SHA-256 para verificaciÃ³n de integridad.
+- huella SHA-256 para verificaci¨®n de integridad.
 
 ---
 
 # Casos de uso
 
-La aplicaciÃ³n puede emplearse para:
+La aplicaci¨®n puede emplearse para:
 
-- bitÃ¡coras profesionales;
+- bit¨¢coras profesionales;
 - seguimiento de proyectos;
-- gestiÃ³n de incidencias;
-- documentaciÃ³n tÃ©cnica;
-- registro cronolÃ³gico de acontecimientos;
-- preparaciÃ³n de expedientes documentales.
+- gesti¨®n de incidencias;
+- documentaci¨®n t¨¦cnica;
+- registro cronol¨®gico de acontecimientos;
+- preparaci¨®n de expedientes documentales.
 
 ---
+
+
+# Generaci¨®n del EXE con Pyinstaller
+
+El ejecutable se crea desde un enviroment virtual con la m¨ªnima cantidad de librerias necesarias ejecutando lo siguiente:
+
+```bash
+pyinstaller --onedir --noconsole --clean --name Bitacora_Expediente --add-data "templates;templates" --add-data "static;static" --add-data "data;data" --collect-all pythonnet --collect-all clr_loader --collect-all webview --collect-all reportlab --collect-all plotly --collect-all kaleido --hidden-import clr --hidden-import pythonnet --hidden-import clr_loader --hidden-import webview.platforms.winforms --exclude-module tensorflow --exclude-module torch --exclude-module torchvision --exclude-module torchaudio --exclude-module scipy --exclude-module sklearn --exclude-module matplotlib --exclude-module seaborn --exclude-module IPython --exclude-module jupyter --exclude-module notebook --exclude-module jupyterlab --exclude-module numba --exclude-module llvmlite --exclude-module cv2 --exclude-module PyQt5 --exclude-module PyQt6 --exclude-module PySide2 --exclude-module PySide6 --exclude-module pytest app.py
+```
+
 
 # Licencia
 
@@ -221,6 +231,6 @@ Este proyecto se distribuye bajo la licencia MIT.
 
 # Autor
 
-**Diego SÃ¡nchez de la Fuente**
+**Diego S¨¢nchez de la Fuente**
 
-Proyecto desarrollado como herramienta de documentaciÃ³n cronolÃ³gica y generaciÃ³n automÃ¡tica de expedientes mediante tecnologÃ­as Python.
+Proyecto desarrollado como herramienta de documentaci¨®n cronol¨®gica y generaci¨®n autom¨¢tica de expedientes mediante tecnolog¨ªas Python.
