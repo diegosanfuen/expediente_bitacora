@@ -23,7 +23,7 @@ La aplicación está orientada a escenarios donde resulta importante mantener una 
 
 Toda la información se almacena localmente mediante SQLite, sin necesidad de instalar un servidor de bases de datos.
 
-![Pantallazo de la App]("./imagenes/Imagen_1.png")
+![Pantallazo de la App]("imagenes/Imagen_1.png")
 
 ---
 
