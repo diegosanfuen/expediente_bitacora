@@ -3,6 +3,8 @@ import sqlite3
 import hashlib
 import zipfile
 import shutil
+import csv
+import io
 import threading
 import webbrowser
 import time
@@ -170,6 +172,34 @@ def sha256_file(path):
         for chunk in iter(lambda: f.read(1024 * 1024), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def _zip_writestr(zf, arcname, contenido):
+    """Escribe texto UTF-8 usando la máxima compresión DEFLATE."""
+    if isinstance(contenido, str):
+        contenido = contenido.encode("utf-8")
+    zf.writestr(
+        arcname,
+        contenido,
+        compress_type=zipfile.ZIP_DEFLATED,
+        compresslevel=9,
+    )
+
+
+def _zip_writefile(zf, path, arcname):
+    """Añade un archivo al ZIP con DEFLATE nivel 9."""
+    zf.write(
+        path,
+        arcname=arcname,
+        compress_type=zipfile.ZIP_DEFLATED,
+        compresslevel=9,
+    )
+
+
+def _nombre_seguro_evidencia(nombre):
+    """Devuelve un nombre portable y no vacío para usar dentro del ZIP."""
+    nombre_seguro = secure_filename(Path(nombre or "evidencia").name)
+    return nombre_seguro or "evidencia"
 
 
 def extension_label(filename):
@@ -839,18 +869,160 @@ def exportar_expediente_zip():
     zip_filename = f"expediente_bitacora_{datetime.now().strftime('%Y%m%d_%H%M%S')}.zip"
     zip_path = PDF_DIR / zip_filename
     timeline_filename = write_timeline_html_file(f"cronograma_{datetime.now().strftime('%Y%m%d_%H%M%S')}.html")
-    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
-        zf.write(PDF_DIR / pdf_filename, arcname=pdf_filename)
+
+    # La numeración pública es la posición cronológica mostrada en el PDF,
+    # no el identificador interno autoincremental de la base de datos.
+    hechos = fetch_hechos("asc")
+    numero_publico = {int(hecho["id"]): n for n, hecho in enumerate(hechos, start=1)}
+
+    # Una misma evidencia puede acreditar varios hechos, pero sus bytes se
+    # guardarán una sola vez por SHA-256.
+    anexos = []
+    for hecho in hechos:
+        hecho_id = int(hecho["id"])
+        numero_hecho = numero_publico[hecho_id]
+        _, evidencias = fetch_hecho(hecho_id)
+        for numero_evidencia, ev in enumerate(evidencias, start=1):
+            ev_path = localizar_archivo_generado_o_evidencia(ev["filename"])
+            huella = sha256_file(ev_path) if ev_path else ""
+            anexos.append({
+                "hecho": numero_hecho,
+                "anexo": f"{numero_hecho}.{numero_evidencia}",
+                "titulo": hecho["titulo"] or "",
+                "fecha": hecho["fecha"] or "",
+                "original_name": ev["original_name"] or ev["filename"],
+                "nota": ev["nota"] or "",
+                "path": ev_path,
+                "sha256": huella,
+            })
+
+    with zipfile.ZipFile(
+        zip_path,
+        "w",
+        compression=zipfile.ZIP_DEFLATED,
+        compresslevel=9,
+        allowZip64=True,
+        strict_timestamps=False,
+    ) as zf:
+        _zip_writefile(zf, PDF_DIR / pdf_filename, pdf_filename)
         if timeline_filename:
-            zf.write(PDF_DIR / timeline_filename, arcname=f"cronograma/{timeline_filename}")
-        zf.writestr("LEEME.txt", "Expediente de bitácora: contiene el PDF firmable, el cronograma HTML interactivo y las evidencias originales. Compruebe las huellas SHA-256 incluidas en el PDF.\n")
-        with get_conn() as conn:
-            evidencias = conn.execute("SELECT * FROM evidencias ORDER BY hecho_id, id").fetchall()
-        for ev in evidencias:
-            ev_path = UPLOAD_DIR / ev["filename"]
-            if ev_path.exists():
-                safe_name = secure_filename(ev["original_name"])
-                zf.write(ev_path, arcname=f"evidencias/hecho_{ev['hecho_id']}/{safe_name}")
+            _zip_writefile(zf, PDF_DIR / timeline_filename, f"cronograma/{timeline_filename}")
+
+        # Deduplicación real por contenido. La huella completa es la clave.
+        archivos_por_huella = {}
+        for anexo in anexos:
+            if not anexo["path"] or not anexo["sha256"]:
+                continue
+            huella = anexo["sha256"]
+            if huella not in archivos_por_huella:
+                nombre = _nombre_seguro_evidencia(anexo["original_name"])
+                arcname = f"evidencias/archivos/{huella[:16]}_{nombre}"
+                archivos_por_huella[huella] = arcname
+                _zip_writefile(zf, anexo["path"], arcname)
+            anexo["arcname"] = archivos_por_huella[huella]
+
+        # Manifiesto interoperable para verificar automáticamente la relación
+        # entre anexo, hecho público, huella y copia física única.
+        csv_buffer = io.StringIO(newline="")
+        writer = csv.writer(csv_buffer)
+        writer.writerow([
+            "anexo", "hecho", "fecha", "titulo", "archivo_original",
+            "sha256", "archivo_en_zip", "nota", "estado",
+        ])
+        for anexo in anexos:
+            writer.writerow([
+                anexo["anexo"], anexo["hecho"], anexo["fecha"], anexo["titulo"],
+                anexo["original_name"], anexo["sha256"], anexo.get("arcname", ""),
+                anexo["nota"], "OK" if anexo.get("arcname") else "ARCHIVO NO ENCONTRADO",
+            ])
+        _zip_writestr(zf, "evidencias/MANIFIESTO.csv", "\ufeff" + csv_buffer.getvalue())
+
+        estilo_indice = """
+        <style>
+        body{font-family:Segoe UI,Arial,sans-serif;margin:24px;color:#172033}
+        table{border-collapse:collapse;width:100%;font-size:13px}
+        th,td{border:1px solid #cbd5e1;padding:7px;vertical-align:top}
+        th{background:#23395d;color:white;position:sticky;top:0}
+        tr:nth-child(even){background:#f8fafc}code{font-size:11px;word-break:break-all}
+        a{color:#1d4ed8;font-weight:600}
+        </style>
+        """
+
+        # Índice general con enlaces relativos a cada contenido físico único.
+        filas_generales = []
+        for anexo in anexos:
+            if anexo.get("arcname"):
+                href = anexo["arcname"].removeprefix("evidencias/")
+                enlace = f'<a href="{html_escape(href)}">Abrir evidencia</a>'
+            else:
+                enlace = '<strong style="color:#b91c1c">Archivo no encontrado</strong>'
+            filas_generales.append(
+                "<tr>"
+                f"<td>{html_escape(anexo['anexo'])}</td>"
+                f"<td>{html_escape(anexo['fecha'])}</td>"
+                f"<td>{html_escape(anexo['titulo'])}</td>"
+                f"<td>{html_escape(anexo['original_name'])}</td>"
+                f"<td><code>{html_escape(anexo['sha256'])}</code></td>"
+                f"<td>{enlace}</td>"
+                "</tr>"
+            )
+        indice_general = f"""<!doctype html><html lang="es"><head><meta charset="utf-8">
+        <title>Índice de evidencias</title>{estilo_indice}</head><body>
+        <h1>Índice de evidencias</h1>
+        <p>La numeración coincide con el PDF. Los contenidos idénticos se almacenan una sola vez y pueden estar vinculados desde varios anexos.</p>
+        <table><thead><tr><th>Anexo</th><th>Fecha</th><th>Hecho</th><th>Archivo original</th><th>SHA-256</th><th>Acceso</th></tr></thead>
+        <tbody>{''.join(filas_generales)}</tbody></table></body></html>"""
+        _zip_writestr(zf, "evidencias/indice_evidencias.html", indice_general)
+
+        # Las carpetas usan el número público del PDF y contienen índices
+        # ligeros. No se usan enlaces simbólicos, incompatibles con muchos ZIP.
+        anexos_por_hecho = {}
+        for anexo in anexos:
+            anexos_por_hecho.setdefault(anexo["hecho"], []).append(anexo)
+        for hecho in hechos:
+            n_hecho = numero_publico[int(hecho["id"])]
+            filas = []
+            for anexo in anexos_por_hecho.get(n_hecho, []):
+                if anexo.get("arcname"):
+                    destino = "../" + anexo["arcname"].removeprefix("evidencias/")
+                    acceso = f'<a href="{html_escape(destino)}">Abrir evidencia</a>'
+                else:
+                    acceso = '<strong style="color:#b91c1c">Archivo no encontrado</strong>'
+                filas.append(
+                    "<tr>"
+                    f"<td>{html_escape(anexo['anexo'])}</td>"
+                    f"<td>{html_escape(anexo['original_name'])}</td>"
+                    f"<td><code>{html_escape(anexo['sha256'])}</code></td>"
+                    f"<td>{acceso}</td>"
+                    "</tr>"
+                )
+            cuerpo = "".join(filas) or '<tr><td colspan="4">Sin evidencias asociadas.</td></tr>'
+            indice_hecho = f"""<!doctype html><html lang="es"><head><meta charset="utf-8">
+            <title>Hecho {n_hecho}</title>{estilo_indice}</head><body>
+            <p><a href="../indice_evidencias.html">← Índice general</a></p>
+            <h1>Hecho {n_hecho}: {html_escape(hecho['titulo'] or '')}</h1>
+            <table><thead><tr><th>Anexo</th><th>Archivo original</th><th>SHA-256</th><th>Acceso</th></tr></thead>
+            <tbody>{cuerpo}</tbody></table></body></html>"""
+            _zip_writestr(zf, f"evidencias/hecho_{n_hecho}/index.html", indice_hecho)
+
+        leeme = f"""EXPEDIENTE DE BITÁCORA
+
+Contenido:
+- {pdf_filename}: bitácora firmable.
+- cronograma/: cronograma HTML.
+- evidencias/indice_evidencias.html: índice general con enlaces.
+- evidencias/hecho_N/index.html: evidencias asociadas a cada número público del PDF.
+- evidencias/archivos/: una sola copia física de cada contenido distinto.
+- evidencias/MANIFIESTO.csv: correspondencia entre anexos, hechos, huellas y archivos.
+
+Política de integridad y deduplicación:
+Los archivos se identifican por su huella SHA-256. Si una misma evidencia acredita varios hechos,
+se almacena una sola vez y se referencia mediante enlaces e índices. La numeración hecho_N coincide
+con la numeración cronológica visible en el PDF, no con los identificadores internos de la base de datos.
+
+Resumen: {len(anexos)} referencias de anexo y {len(archivos_por_huella)} contenidos físicos únicos.
+"""
+        _zip_writestr(zf, "LEEME.txt", leeme)
     return send_from_directory(PDF_DIR, zip_filename, as_attachment=True)
 
 
